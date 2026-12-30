@@ -11,6 +11,8 @@ process.env.BETSY_API_URL = 'https://betsy.test/orders';
 process.env.META_PIXEL_ID = '123';
 process.env.META_CAPI_ACCESS_TOKEN = 'meta';
 process.env.APP_URL = 'https://bloomcr.shopping';
+// Offline: example.com publishes a null MX and would block without this.
+process.env.ORDER_CHECKS_DNS = 'off';
 
 const { default: createPayment } = await import('../api/tilopay/create-payment.js');
 const { default: confirm } = await import('../api/tilopay/confirm.js');
@@ -67,7 +69,7 @@ function assert(condition, message) {
 const baseOrderBody = {
   nombre: 'Ana',
   apellido: 'Mora',
-  telefono: '8888-8888',
+  telefono: '8712-3456',
   email: 'ana@example.com',
   provincia: 'San Jose',
   canton: 'Central',

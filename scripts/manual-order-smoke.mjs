@@ -7,6 +7,8 @@ process.env.META_CAPI_ACCESS_TOKEN = 'token';
 process.env.SINPE_NUMBER = '8000-0000';
 process.env.SINPE_ACCOUNT_NAME = 'Bloom Test Account';
 process.env.WHATSAPP_NUMBER = '50680000000';
+// Offline: example.com publishes a null MX and would block without this.
+process.env.ORDER_CHECKS_DNS = 'off';
 
 const { default: handler } = await import('../api/orders/manual.js');
 

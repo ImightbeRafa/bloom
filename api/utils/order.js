@@ -1,36 +1,23 @@
 import crypto from 'crypto';
+import {
+  UNIT_PRICE,
+  TWO_PACK_PRICE,
+  PROMO_THRESHOLD,
+  SHIPPING_COST,
+  PATCHES_PER_PACKAGE,
+  calculateOrder as catalogCalculateOrder
+} from '../../shared/catalog.js';
 
-export const UNIT_PRICE = 5900;
-export const TWO_PACK_PRICE = 11900;
-export const PROMO_THRESHOLD = 2;
-export const SHIPPING_COST = 3000;
-export const PATCHES_PER_PACKAGE = 9;
-
-const MAX_QTY = 5;
-const PROMO_TOTALS = {
-  2: 11900,
-  3: 15900,
-  4: 18900,
-  5: 21900
+export {
+  UNIT_PRICE,
+  TWO_PACK_PRICE,
+  PROMO_THRESHOLD,
+  SHIPPING_COST,
+  PATCHES_PER_PACKAGE
 };
 
-function getOrderSecret() {
-  return process.env.ORDER_DATA_SECRET || process.env.TILOPAY_WEBHOOK_SECRET || '';
-}
-
 export function calculateOrder(qty) {
-  const quantity = Math.max(1, Math.min(MAX_QTY, parseInt(qty, 10) || 1));
-  const promoTotal = PROMO_TOTALS[quantity];
-  const shipping = promoTotal ? 0 : SHIPPING_COST;
-  const subtotal = promoTotal || UNIT_PRICE * quantity;
-  return {
-    quantity,
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
-    packageCount: quantity,
-    patchCount: quantity * PATCHES_PER_PACKAGE
-  };
+  return catalogCalculateOrder(qty);
 }
 
 export function normalizeTrustedOrder(rawOrder = {}) {
@@ -45,6 +32,10 @@ export function normalizeTrustedOrder(rawOrder = {}) {
     patchCount: computed.patchCount,
     packageContents: `${PATCHES_PER_PACKAGE} parches individuales por paquete`
   };
+}
+
+function getOrderSecret() {
+  return process.env.ORDER_DATA_SECRET || process.env.TILOPAY_WEBHOOK_SECRET || '';
 }
 
 function stableOrderPayload(order) {

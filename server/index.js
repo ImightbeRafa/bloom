@@ -1,5 +1,6 @@
 // ─── Bloom — server/index.js ─────────────────────────────────────────────────
-// Express server for local development
+// Express server for local development only.
+// Production on the VPS runs scripts/vps-serve.mjs (api/ handlers + dist/), not this file.
 
 import express from 'express';
 import cors from 'cors';

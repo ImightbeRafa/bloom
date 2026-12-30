@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Bloom product feed</title>
+    <link>https://www.bloomcr.shopping/</link>
+    <description>Bloom Dermal Micro-Infusion Patch — feed de productos</description>
+    <item>
+      <g:id>bloom-patch-1</g:id>
+      <g:item_group_id>bloom-patch</g:item_group_id>
+      <g:title>Bloom Dermal Micro-Infusion Patch</g:title>
+      <g:description>Parche de micro-agujas para acne con acido hialuronico. Micro-infusion nocturna para una piel calmada, clara y radiante al despertar. Cada paquete trae 9 parches individuales.</g:description>
+      <g:link>https://www.bloomcr.shopping/#order</g:link>
+      <g:image_link>https://www.bloomcr.shopping/images/product-gallery-3.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>8900 CRC</g:price>
+      <g:brand>Bloom</g:brand>
+      <g:size>1 paquete (9 parches)</g:size>
+      <g:condition>new</g:condition>
+    </item>
+    <item>
+      <g:id>bloom-patch-2</g:id>
+      <g:item_group_id>bloom-patch</g:item_group_id>
+      <g:title>Bloom Dermal Micro-Infusion Patch — 2 paquetes</g:title>
+      <g:description>Parche de micro-agujas para acne con acido hialuronico. Micro-infusion nocturna para una piel calmada, clara y radiante al despertar. Cada paquete trae 9 parches individuales.</g:description>
+      <g:link>https://www.bloomcr.shopping/#order</g:link>
+      <g:image_link>https://www.bloomcr.shopping/images/product-gallery-3.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>11900 CRC</g:price>
+      <g:brand>Bloom</g:brand>
+      <g:size>2 paquetes (18 parches)</g:size>
+      <g:condition>new</g:condition>
+    </item>
+    <item>
+      <g:id>bloom-patch-3</g:id>
+      <g:item_group_id>bloom-patch</g:item_group_id>
+      <g:title>Bloom Dermal Micro-Infusion Patch — 3 paquetes</g:title>
+      <g:description>Parche de micro-agujas para acne con acido hialuronico. Micro-infusion nocturna para una piel calmada, clara y radiante al despertar. Cada paquete trae 9 parches individuales.</g:description>
+      <g:link>https://www.bloomcr.shopping/#order</g:link>
+      <g:image_link>https://www.bloomcr.shopping/images/product-gallery-3.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>15900 CRC</g:price>
+      <g:brand>Bloom</g:brand>
+      <g:size>3 paquetes (27 parches)</g:size>
+      <g:condition>new</g:condition>
+    </item>
+    <item>
+      <g:id>bloom-patch-4</g:id>
+      <g:item_group_id>bloom-patch</g:item_group_id>
+      <g:title>Bloom Dermal Micro-Infusion Patch — 4 paquetes</g:title>
+      <g:description>Parche de micro-agujas para acne con acido hialuronico. Micro-infusion nocturna para una piel calmada, clara y radiante al despertar. Cada paquete trae 9 parches individuales.</g:description>
+      <g:link>https://www.bloomcr.shopping/#order</g:link>
+      <g:image_link>https://www.bloomcr.shopping/images/product-gallery-3.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>18900 CRC</g:price>
+      <g:brand>Bloom</g:brand>
+      <g:size>4 paquetes (36 parches)</g:size>
+      <g:condition>new</g:condition>
+    </item>
+    <item>
+      <g:id>bloom-patch-5</g:id>
+      <g:item_group_id>bloom-patch</g:item_group_id>
+      <g:title>Bloom Dermal Micro-Infusion Patch — 5 paquetes</g:title>
+      <g:description>Parche de micro-agujas para acne con acido hialuronico. Micro-infusion nocturna para una piel calmada, clara y radiante al despertar. Cada paquete trae 9 parches individuales.</g:description>
+      <g:link>https://www.bloomcr.shopping/#order</g:link>
+      <g:image_link>https://www.bloomcr.shopping/images/product-gallery-3.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>21900 CRC</g:price>
+      <g:brand>Bloom</g:brand>
+      <g:size>5 paquetes (45 parches)</g:size>
+      <g:condition>new</g:condition>
+    </item>
+  </channel>
+</rss>

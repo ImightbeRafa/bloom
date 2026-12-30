@@ -3,6 +3,7 @@
 
 import { generateEventId, sendMetaEvent } from '../utils/meta.js';
 import { calculateOrder, encodeReturnData } from '../utils/order.js';
+import { gateOrderSubmit } from '../utils/order-checks.js';
 
 function generateOrderId() {
   return `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
@@ -49,18 +50,20 @@ export default async function handler(req, res) {
     }
 
     const qty = parseInt(cantidad) || 1;
-    const { subtotal, shipping, total } = calculateOrder(qty);
-    const orderId = generateOrderId();
-    const appUrl  = process.env.APP_URL || 'https://bloomcr.shopping';
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ error: 'Correo electrónico inválido' });
-    }
-
     if (qty < 1 || qty > 5) {
       return res.status(400).json({ error: 'Cantidad debe ser entre 1 y 5' });
     }
+
+    const antiTroll = await gateOrderSubmit({
+      telefono,
+      email,
+      emailRequired: true
+    });
+    if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
+
+    const { subtotal, shipping, total } = calculateOrder(qty);
+    const orderId = generateOrderId();
+    const appUrl  = process.env.APP_URL || 'https://bloomcr.shopping';
 
     const order = {
       orderId, nombre: nombre.trim(), apellido: apellido.trim(), telefono: telefono.trim(),
