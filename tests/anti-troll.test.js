@@ -6,7 +6,6 @@ import {
   checkEmail,
   domainAcceptsMail,
   setOrderCheckDeps,
-  runOrderChecks,
   isDisposableDomain
 } from '../shared/anti-troll/server.js';
 import { validateOrderContact } from '../shared/validate.js';
@@ -144,12 +143,19 @@ describe('order gate wiring', () => {
     assert.ok(result.body.errors.telefono);
   });
 
-  it('blocks disposable email via runOrderChecks', async () => {
-    setOrderCheckDeps({ env: { ORDER_CHECKS_DNS: 'off' } });
-    const result = await runOrderChecks({ email: 'troll@mailinator.com', req: { headers: {} } });
+  it('blocks disposable email via gateOrderSubmit (Turnstile never consulted)', async () => {
+    process.env.TURNSTILE_SITE_KEY = 'site';
+    process.env.TURNSTILE_SECRET = 'secret';
+    process.env.ORDER_CHECKS_DNS = 'off';
+    const result = await gateOrderSubmit({
+      telefono: '87001122',
+      email: 'troll@mailinator.com'
+    });
     assert.equal(result.ok, false);
     assert.equal(result.status, 400);
     assert.ok(result.body.errors.email);
+    delete process.env.TURNSTILE_SITE_KEY;
+    delete process.env.TURNSTILE_SECRET;
   });
 
   it('validateOrderContact keeps required-field style errors', () => {

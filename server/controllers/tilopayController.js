@@ -1,6 +1,7 @@
 // ─── Bloom — server/controllers/tilopayController.js ────────────────────────
-// VPS Express serves this for /api/tilopay/* (see server/index.js).
-// Manual SINPE/COD uses api/orders/manual.js via the same Express app.
+// Local Express helper only (`npm run server` → server/index.js).
+// Production on the VPS uses scripts/vps-serve.mjs, which loads api/ handlers
+// (see api/tilopay/create-payment.js) and serves dist/ — not this file.
 
 import crypto from 'crypto';
 import { sendOrderEmail, sendTilopayConfirmationEmail } from '../utils/email.js';
@@ -46,9 +47,7 @@ export async function createPayment(req, res) {
     const antiTroll = await gateOrderSubmit({
       telefono,
       email,
-      emailRequired: true,
-      turnstileToken: req.body?.turnstileToken,
-      req
+      emailRequired: true
     });
     if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
 

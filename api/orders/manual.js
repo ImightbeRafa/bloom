@@ -112,9 +112,7 @@ export default async function handler(req, res) {
     const antiTroll = await gateOrderSubmit({
       telefono: rawOrder.telefono,
       email: rawOrder.email,
-      emailRequired: true,
-      turnstileToken: req.body?.turnstileToken,
-      req
+      emailRequired: true
     });
     if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
 

@@ -57,15 +57,13 @@ export default async function handler(req, res) {
     const antiTroll = await gateOrderSubmit({
       telefono,
       email,
-      emailRequired: true,
-      turnstileToken: req.body?.turnstileToken,
-      req
+      emailRequired: true
     });
     if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
 
     const { subtotal, shipping, total } = calculateOrder(qty);
     const orderId = generateOrderId();
-    const appUrl  = process.env.APP_URL || 'https://www.bloomcr.shopping';
+    const appUrl  = process.env.APP_URL || 'https://bloomcr.shopping';
 
     const order = {
       orderId, nombre: nombre.trim(), apellido: apellido.trim(), telefono: telefono.trim(),

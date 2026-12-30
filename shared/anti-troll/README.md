@@ -7,9 +7,10 @@ A self-contained module for blocking prank and junk orders. To reuse it, copy th
 | `phone.js` | browser + server | CR phone check: 8 digits, accepts `+506`/`506`/`00506`, spaces, dashes and parentheses. The first digit must be 2, 4, 5, 6, 7 or 8. Rejects all-same-digit numbers (`8888-8888`) and straight runs (`12345678`, `87654321`, `23456789`). |
 | `email.js` | browser + server | Email syntax check plus `suggestEmailFix()` for typos (`gmial.com` → `gmail.com`). The suggestion **never blocks**. |
 | `server.js` | **server only** (uses `node:dns`, `node:fs`) | Disposable-domain block, MX lookup with A/AAAA fallback, Turnstile `siteverify`, and `runOrderChecks()`, the single call order handlers make. |
-| `turnstile-client.js` | browser only | Loads Turnstile with `appearance: 'interaction-only'`, so visitors see nothing unless Cloudflare wants a click. Single-use tokens are handled with `getToken()` and `reset()`. |
 | `data/disposable-domains.txt` | server | The disposable-domain list, one domain per line. |
 | `index.js` | browser + server | Re-exports the pure helpers. |
+
+Bloom does **not** ship a Turnstile client or verify Turnstile tokens — `gateOrderSubmit` only runs phone + email checks.
 
 ## Wiring (what PatchHouse does)
 

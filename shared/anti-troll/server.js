@@ -85,7 +85,7 @@ export async function checkEmail(email, { resolver, timeoutMs, skipDns = false }
   const domain = emailDomain(email);
   if (isDisposableDomain(domain)) return { ok: false, reason: 'disposable', message: MESSAGES.emailDisposable };
   if (skipDns) return { ok: true };
-  const status = await domainAcceptsMail(domain, { resolver, timeoutMs });
+  const status = await domainAcceptsMail(domain, { resolver: resolver || deps.resolver, timeoutMs });
   if (status === 'missing') return { ok: false, reason: 'domain', message: MESSAGES.emailDomain };
   if (status === 'unknown') {
     console.warn('[anti-troll] DNS check inconclusive, allowing order (fail open):', domain);

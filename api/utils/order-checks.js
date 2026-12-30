@@ -1,16 +1,20 @@
 /**
  * Shared server-side anti-troll gate for every order-creation path.
- * Touches api/ so VPS deploy restarts the service when this lands.
+ * Production loads these handlers via scripts/vps-serve.mjs (api/ handlers + dist/).
+ * Touching api/ also triggers the VPS service restart on deploy.
  */
 import { validateOrderContact } from '../../shared/validate.js';
-import { runOrderChecks } from '../../shared/anti-troll/server.js';
+import { checkEmail, setOrderCheckDeps } from '../../shared/anti-troll/server.js';
+
+export { setOrderCheckDeps };
 
 /**
- * Phone + email syntax, then disposable/MX (fail-open). Turnstile stays off unless keys are set.
+ * Phone + email syntax, then disposable/MX (fail-open).
+ * Turnstile is always skipped — the Bloom checkout has no widget, regardless of env.
  *
  * @returns {Promise<{ ok: true } | { ok: false, status: number, body: object }>}
  */
-export async function gateOrderSubmit({ telefono, email, emailRequired = true, turnstileToken, req } = {}) {
+export async function gateOrderSubmit({ telefono, email, emailRequired = true } = {}) {
   const contact = validateOrderContact({ telefono, email, emailRequired });
   if (!contact.ok) {
     const first = contact.errors.telefono || contact.errors.email || 'Revisá los campos marcados para continuar.';
@@ -27,12 +31,24 @@ export async function gateOrderSubmit({ telefono, email, emailRequired = true, t
     };
   }
 
-  const domainChecks = await runOrderChecks({
-    email: String(email || '').trim() || undefined,
-    turnstileToken,
-    req
+  const emailValue = String(email || '').trim();
+  if (!emailValue) return { ok: true };
+
+  const emailResult = await checkEmail(emailValue, {
+    skipDns: process.env.ORDER_CHECKS_DNS === 'off'
   });
-  if (!domainChecks.ok) return domainChecks;
+  if (!emailResult.ok) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        error: 'Invalid fields',
+        message: 'Revisá los campos marcados para continuar.',
+        errors: { email: emailResult.message },
+        missingFields: ['email']
+      }
+    };
+  }
 
   return { ok: true };
 }

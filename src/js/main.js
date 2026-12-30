@@ -589,7 +589,11 @@ form.addEventListener('submit', async (e) => {
       await handleTilopay(data);
     }
   } catch (err) {
-    showError(err.message || 'Ocurrió un error inesperado. Por favor intenta de nuevo.');
+    // Keep field-level errors (e.g. disposable email) painted by applyApiFieldErrors.
+    const hasFieldError = Boolean(form.querySelector('.field-error:not([hidden])'));
+    if (!hasFieldError || formError.hidden) {
+      showError(err.message || 'Ocurrió un error inesperado. Por favor intenta de nuevo.');
+    }
     setLoading(false);
   }
 });
