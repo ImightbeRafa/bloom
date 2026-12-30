@@ -558,6 +558,43 @@ h3 {
   gap: 18px;
 }
 
+/* Author display:flex otherwise overrides the hidden attribute */
+.order-totals-line[hidden],
+#summary-savings-row[hidden] {
+  display: none !important;
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: #f5a3b5;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.email-suggestion {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.email-suggestion-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--mint);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.field input.is-invalid,
+.field textarea.is-invalid,
+.field select.is-invalid {
+  border-color: #f5a3b5;
+}
+
 .mini-summary strong,
 .order-totals strong,
 .order-totals span:last-child {

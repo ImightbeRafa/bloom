@@ -1,5 +1,15 @@
 // ─── Bloom — main.js ───────────────────────────────────────────────────────
 
+import {
+  UNIT_PRICE,
+  TWO_PACK_PRICE,
+  PROMO_THRESHOLD,
+  SHIPPING_COST,
+  MAX_QTY,
+  calculateOrderSummary
+} from '../../shared/catalog.js';
+import { validateOrderContact, suggestEmailFix } from '../../shared/validate.js';
+
 // ── Meta Pixel Helper ────────────────────────────────────────────────────────
 function metaTrack(eventName, params, options) {
   try {
@@ -26,28 +36,9 @@ function getMetaCookies() {
   } catch { return { fbc: '', fbp: '' }; }
 }
 
-// ── Pricing ──────────────────────────────────────────────────────────────────
-const UNIT_PRICE = 5900;
-const TWO_PACK_PRICE = 11900;
-const PROMO_THRESHOLD = 2;
-const SHIPPING_COST = 3000;
-const MAX_QTY = 5;
-const PROMO_TOTALS = {
-  2: 11900,
-  3: 15900,
-  4: 18900,
-  5: 21900
-};
-
+// ── Pricing (shared/catalog.js — same source as /feed.xml) ───────────────────
 function calculateOrder(qty) {
-  const quantity = Math.max(1, Math.min(MAX_QTY, parseInt(qty, 10) || 1));
-  const promoTotal = PROMO_TOTALS[quantity];
-  const subtotal = promoTotal || UNIT_PRICE * quantity;
-  const shipping = promoTotal ? 0 : SHIPPING_COST;
-  const total = subtotal + shipping;
-  const regularTotal = UNIT_PRICE * quantity + SHIPPING_COST;
-  const saved = Math.max(0, regularTotal - total);
-  return { subtotal, shipping, total, saved };
+  return calculateOrderSummary(qty);
 }
 
 // ── Costa Rica Geographic Data ────────────────────────────────────────────────
@@ -247,6 +238,67 @@ function showError(message) {
 function clearError() {
   formError.hidden = true;
   formError.textContent = '';
+  clearFieldErrors();
+}
+
+function clearFieldErrors() {
+  form.querySelectorAll('.field-error').forEach((el) => {
+    el.textContent = '';
+    el.hidden = true;
+  });
+  form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+}
+
+function setFieldError(fieldName, message) {
+  const input = form.querySelector(`#${fieldName}`);
+  const errorEl = form.querySelector(`[data-field-error="${fieldName}"]`);
+  if (input) input.classList.add('is-invalid');
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+}
+
+function showEmailSuggestion(email) {
+  const hint = document.getElementById('email-suggestion');
+  if (!hint) return;
+  const suggestion = suggestEmailFix(email);
+  if (!suggestion) {
+    hint.hidden = true;
+    hint.textContent = '';
+    hint.replaceChildren();
+    return;
+  }
+  hint.hidden = false;
+  hint.replaceChildren();
+  hint.append('¿Quisiste decir ');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'email-suggestion-btn';
+  btn.textContent = suggestion;
+  btn.addEventListener('click', () => {
+    const emailInput = document.getElementById('email');
+    if (emailInput) {
+      emailInput.value = suggestion;
+      emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+      emailInput.focus();
+    }
+    hint.hidden = true;
+    hint.replaceChildren();
+  });
+  hint.append(btn, '?');
+}
+
+function applyApiFieldErrors(result) {
+  clearFieldErrors();
+  const errors = result?.errors || {};
+  for (const [field, message] of Object.entries(errors)) {
+    setFieldError(field, message);
+  }
+  const emailInput = document.getElementById('email');
+  if (emailInput) showEmailSuggestion(emailInput.value);
+  const message = result?.message || result?.error || 'Revisá los campos marcados para continuar.';
+  showError(message);
 }
 
 function normalizeProvince(value) {
@@ -315,6 +367,8 @@ function getFormData() {
 }
 
 function validateForm(data) {
+  clearFieldErrors();
+
   if (!data.nombre_completo || !data.nombre_completo.trim()) {
     return 'Por favor completa el campo: Nombre completo';
   }
@@ -326,9 +380,17 @@ function validateForm(data) {
       return `Por favor completa el campo: ${fieldName}`;
     }
   }
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(data.email)) {
-    return 'Por favor ingresa un correo electrónico válido.';
+
+  const contact = validateOrderContact({
+    telefono: data.telefono,
+    email: data.email,
+    emailRequired: true
+  });
+  showEmailSuggestion(data.email);
+  if (!contact.ok) {
+    if (contact.errors.telefono) setFieldError('telefono', contact.errors.telefono);
+    if (contact.errors.email) setFieldError('email', contact.errors.email);
+    return contact.errors.telefono || contact.errors.email || 'Revisá los campos marcados para continuar.';
   }
   return null;
 }
@@ -344,6 +406,10 @@ async function handleTilopay(data) {
   const result = await res.json();
 
   if (!res.ok || !result.success) {
+    if (result?.errors) {
+      applyApiFieldErrors(result);
+      throw new Error(result.message || result.error || 'Revisá los campos marcados para continuar.');
+    }
     throw new Error(result.error || 'Error al crear el pago. Intenta de nuevo.');
   }
 
@@ -423,6 +489,10 @@ async function submitManualOrder(order, method) {
 
   const result = await res.json();
   if (!res.ok || !result.ok) {
+    if (result?.errors) {
+      applyApiFieldErrors(result);
+      throw new Error(result.message || result.error || 'Revisá los campos marcados para continuar.');
+    }
     throw new Error(result.error || 'No pudimos registrar el pedido. Intenta de nuevo.');
   }
 
@@ -548,6 +618,15 @@ form.addEventListener('keydown', (e) => {
 // ── Init ──────────────────────────────────────────────────────────────────
 initProvinces();
 updateQty(2); // default to 2 for promo
+
+const emailInputEl = document.getElementById('email');
+if (emailInputEl) {
+  emailInputEl.addEventListener('blur', () => showEmailSuggestion(emailInputEl.value));
+  emailInputEl.addEventListener('input', () => {
+    const hint = document.getElementById('email-suggestion');
+    if (hint && !hint.hidden) showEmailSuggestion(emailInputEl.value);
+  });
+}
 
 // ── Promo Countdown Timer ────────────────────────────────────────────────────
 (function () {

@@ -1,34 +1,18 @@
 // ─── Bloom — server/controllers/tilopayController.js ────────────────────────
+// VPS Express serves this for /api/tilopay/* (see server/index.js).
+// Manual SINPE/COD uses api/orders/manual.js via the same Express app.
 
 import crypto from 'crypto';
 import { sendOrderEmail, sendTilopayConfirmationEmail } from '../utils/email.js';
 import { sendOrderToBetsyWithRetry } from '../utils/betsy.js';
 import { generateEventId, sendMetaEvent } from '../utils/meta.js';
-
-const UNIT_PRICE      = 5900;
-const TWO_PACK_PRICE  = 11900;
-const PROMO_THRESHOLD = 2;
-const SHIPPING_COST   = 3000;
-const MAX_QTY         = 5;
-const PROMO_TOTALS    = {
-  2: 11900,
-  3: 15900,
-  4: 18900,
-  5: 21900
-};
+import { MAX_QTY, calculateOrder } from '../../shared/catalog.js';
+import { gateOrderSubmit } from '../../api/utils/order-checks.js';
 
 const PROVINCE_STATE_MAP = {
   'San José': 'CR-SJ', 'Alajuela': 'CR-A', 'Cartago': 'CR-C',
   'Heredia': 'CR-H', 'Guanacaste': 'CR-G', 'Puntarenas': 'CR-P', 'Limón': 'CR-L'
 };
-
-function calculateOrder(qty) {
-  const quantity = Math.max(1, Math.min(MAX_QTY, parseInt(qty, 10) || 1));
-  const promoTotal = PROMO_TOTALS[quantity];
-  const shipping = promoTotal ? 0 : SHIPPING_COST;
-  const subtotal = promoTotal || UNIT_PRICE * quantity;
-  return { subtotal, shipping, total: subtotal + shipping };
-}
 
 function generateOrderId() {
   return `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
@@ -54,15 +38,19 @@ export async function createPayment(req, res) {
       if (!value?.trim()) return res.status(400).json({ error: `Campo requerido: ${field}` });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ error: 'Correo electrónico inválido' });
-    }
-
     const qty = parseInt(cantidad) || 1;
     if (qty < 1 || qty > MAX_QTY) {
       return res.status(400).json({ error: `Cantidad debe ser entre 1 y ${MAX_QTY}` });
     }
+
+    const antiTroll = await gateOrderSubmit({
+      telefono,
+      email,
+      emailRequired: true,
+      turnstileToken: req.body?.turnstileToken,
+      req
+    });
+    if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
 
     const { subtotal, shipping, total } = calculateOrder(qty);
     const orderId  = generateOrderId();

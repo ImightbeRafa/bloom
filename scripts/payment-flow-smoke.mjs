@@ -67,7 +67,7 @@ function assert(condition, message) {
 const baseOrderBody = {
   nombre: 'Ana',
   apellido: 'Mora',
-  telefono: '8888-8888',
+  telefono: '8712-3456',
   email: 'ana@example.com',
   provincia: 'San Jose',
   canton: 'Central',

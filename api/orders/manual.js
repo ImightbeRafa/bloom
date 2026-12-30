@@ -1,5 +1,6 @@
 import { processManualOrder } from '../utils/fulfillment.js';
 import { calculateOrder, normalizeTrustedOrder } from '../utils/order.js';
+import { gateOrderSubmit } from '../utils/order-checks.js';
 
 const GAM_PROVINCES = new Set(['san jose', 'san josé', 'san josã©', 'alajuela', 'heredia', 'cartago']);
 
@@ -25,9 +26,6 @@ function requiredError(order) {
   for (const field of required) {
     if (!order[field] || !String(order[field]).trim()) return `Campo requerido: ${field}`;
   }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(order.email)) return 'Correo electronico invalido';
 
   const qty = parseInt(order.cantidad, 10) || 1;
   if (qty < 1 || qty > 5) return 'Cantidad debe ser entre 1 y 5';
@@ -110,6 +108,15 @@ export default async function handler(req, res) {
     const rawOrder = req.body?.order || {};
     const validationError = requiredError(rawOrder);
     if (validationError) return res.status(400).json({ error: validationError });
+
+    const antiTroll = await gateOrderSubmit({
+      telefono: rawOrder.telefono,
+      email: rawOrder.email,
+      emailRequired: true,
+      turnstileToken: req.body?.turnstileToken,
+      req
+    });
+    if (!antiTroll.ok) return res.status(antiTroll.status).json(antiTroll.body);
 
     if (method === 'cod' && !isGamProvince(rawOrder.provincia)) {
       return res.status(400).json({ error: 'Pago contra entrega solo disponible en la GAM.' });
